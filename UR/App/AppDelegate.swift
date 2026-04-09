@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusController: StatusItemController!
     private var monitor: MeetingMonitor!
     private var router: EscalationRouter!
-    private var dispatcher: ChannelDispatcher!
+    var dispatcher: ChannelDispatcher!
     let eventKitAdapter = EventKitAdapter()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -22,6 +22,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusController = StatusItemController(monitor: monitor, policyStore: policyStore)
 
+        UNUserNotificationCenter.current().delegate = self
+
+        let acknowledgeAction = UNNotificationAction(identifier: "ACKNOWLEDGE", title: "I'm Joining", options: [])
+        let snoozeAction = UNNotificationAction(identifier: "SNOOZE", title: "Snooze 5 min", options: [])
+        let category = UNNotificationCategory(identifier: "MEETING_REMINDER", actions: [acknowledgeAction, snoozeAction], intentIdentifiers: [], options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([category])
+
         Task { @MainActor in
             try? await eventKitAdapter.requestAccess()
             try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
@@ -31,5 +38,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         monitor?.stop()
+    }
+}
+
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let meetingId = response.notification.request.content.userInfo["meetingId"] as? String ?? ""
+        switch response.actionIdentifier {
+        case "ACKNOWLEDGE":
+            dispatcher.handleAcknowledge(meetingId: meetingId)
+        case "SNOOZE":
+            dispatcher.handleSnooze(meetingId: meetingId)
+        default:
+            break
+        }
+        completionHandler()
     }
 }

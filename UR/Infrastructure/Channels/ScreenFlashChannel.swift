@@ -44,7 +44,9 @@ final class ScreenFlashChannel {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
-            self?.dismiss()
+            guard let self, !self.overlayWindows.isEmpty else { return }
+            dismiss()
+            onAcknowledge()
         }
     }
 

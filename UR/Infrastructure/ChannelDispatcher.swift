@@ -7,6 +7,20 @@ final class ChannelDispatcher: RouterDelegate {
     private let soundChannel = SoundAlarmChannel()
     private let flashChannel = ScreenFlashChannel()
 
+    func handleAcknowledge(meetingId: String) {
+        soundChannel.stop()
+        if let meeting = monitor?.upcomingMeetings.first(where: { $0.id == meetingId }) {
+            monitor?.acknowledge(meeting: meeting)
+        }
+    }
+
+    func handleSnooze(meetingId: String) {
+        soundChannel.stop()
+        if let meeting = monitor?.upcomingMeetings.first(where: { $0.id == meetingId }) {
+            monitor?.snooze(meeting: meeting)
+        }
+    }
+
     func router(_ router: EscalationRouter, shouldFire channels: [NotificationChannel], for meeting: Meeting) {
         DispatchQueue.main.async {
             for channel in channels {
