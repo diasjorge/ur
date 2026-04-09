@@ -3,7 +3,9 @@ import SwiftUI
 struct MenuBarView: View {
     let monitor: MeetingMonitor
     let policyStore: PolicyStore
+    let dispatcher: ChannelDispatcher
     let onDismiss: (Meeting) -> Void
+    let onSnooze: (Meeting) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,9 +30,12 @@ struct MenuBarView: View {
                     .padding(12)
             } else {
                 ForEach(monitor.upcomingMeetings) { meeting in
-                    MeetingRowView(meeting: meeting) {
-                        onDismiss(meeting)
-                    }
+                    MeetingRowView(
+                        meeting: meeting,
+                        isAlarming: dispatcher.alarmingMeetingId == meeting.id,
+                        onDismiss: { onDismiss(meeting) },
+                        onSnooze: { onSnooze(meeting) }
+                    )
                     Divider().padding(.leading, 12)
                 }
             }
@@ -66,24 +71,45 @@ struct MenuBarView: View {
 
 private struct MeetingRowView: View {
     let meeting: Meeting
+    let isAlarming: Bool
     let onDismiss: () -> Void
+    let onSnooze: () -> Void
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(meeting.title)
-                    .font(.callout.bold())
-                    .lineLimit(1)
-                Text(meeting.startDate, style: .relative)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(meeting.title)
+                        .font(.callout.bold())
+                        .lineLimit(1)
+                    Text(meeting.startDate, style: .relative)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if !isAlarming {
+                    Button("Dismiss") { onDismiss() }
+                        .buttonStyle(.borderless)
+                        .font(.caption)
+                }
             }
-            Spacer()
-            Button("Dismiss") { onDismiss() }
-                .buttonStyle(.borderless)
-                .font(.caption)
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, isAlarming ? 8 : 8)
+
+            if isAlarming {
+                HStack(spacing: 8) {
+                    Button("Snooze 5 min") { onSnooze() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    Button("Stop Alarm") { onDismiss() }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .controlSize(.small)
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
     }
 }

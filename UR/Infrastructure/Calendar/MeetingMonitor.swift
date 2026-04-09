@@ -87,6 +87,7 @@ final class MeetingMonitor {
         activeTokens[meeting.id]?.acknowledge()
         activeTokens.removeValue(forKey: meeting.id)
         scheduledMeetingIds.remove(meeting.id)
+        upcomingMeetings.removeAll { $0.id == meeting.id }
     }
 
     func snooze(meeting: Meeting, minutes: Double = 5) {
