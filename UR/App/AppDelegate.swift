@@ -20,7 +20,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         router.delegate = dispatcher
         dispatcher.monitor = monitor
 
-        statusController = StatusItemController(monitor: monitor, policyStore: policyStore)
+        statusController = StatusItemController(monitor: monitor, policyStore: policyStore) { [weak self] meeting in
+            self?.dispatcher.handleAcknowledge(meetingId: meeting.id)
+        }
 
         UNUserNotificationCenter.current().delegate = self
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuBarView: View {
     let monitor: MeetingMonitor
     let policyStore: PolicyStore
+    let onDismiss: (Meeting) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -28,7 +29,7 @@ struct MenuBarView: View {
             } else {
                 ForEach(monitor.upcomingMeetings) { meeting in
                     MeetingRowView(meeting: meeting) {
-                        monitor.acknowledge(meeting: meeting)
+                        onDismiss(meeting)
                     }
                     Divider().padding(.leading, 12)
                 }

@@ -6,10 +6,12 @@ final class StatusItemController {
     private var popover: NSPopover?
     private let monitor: MeetingMonitor
     private let policyStore: PolicyStore
+    private let onDismiss: (Meeting) -> Void
 
-    init(monitor: MeetingMonitor, policyStore: PolicyStore) {
+    init(monitor: MeetingMonitor, policyStore: PolicyStore, onDismiss: @escaping (Meeting) -> Void) {
         self.monitor = monitor
         self.policyStore = policyStore
+        self.onDismiss = onDismiss
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = {
@@ -33,7 +35,7 @@ final class StatusItemController {
             newPopover.contentSize = NSSize(width: 300, height: 300)
             newPopover.behavior = .transient
             newPopover.contentViewController = NSHostingController(
-                rootView: MenuBarView(monitor: monitor, policyStore: policyStore)
+                rootView: MenuBarView(monitor: monitor, policyStore: policyStore, onDismiss: onDismiss)
             )
             newPopover.show(relativeTo: statusItem.button!.bounds, of: statusItem.button!, preferredEdge: .minY)
             popover = newPopover
