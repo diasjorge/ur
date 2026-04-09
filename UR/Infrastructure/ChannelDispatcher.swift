@@ -51,13 +51,6 @@ final class ChannelDispatcher: RouterDelegate {
                             self.monitor?.snooze(meeting: meeting)
                         }
                     )
-                case let .email(recipient, subject):
-                    EmailChannel.fire(
-                        to: recipient,
-                        subject: subject.replacingOccurrences(of: "{title}", with: meeting.title)
-                    )
-                case let .phoneCall(number):
-                    PhoneCallChannel.fire(number: number)
                 }
             }
         }

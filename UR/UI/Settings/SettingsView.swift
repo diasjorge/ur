@@ -86,8 +86,6 @@ private struct StepRowView: View {
             case .systemNotification: "Notification"
             case let .sound(volume): "Sound (\(Int(volume * 100))%)"
             case .screenFlash: "Screen Flash"
-            case .email: "Email"
-            case .phoneCall: "Phone Call"
             }
         }.joined(separator: " + ")
     }

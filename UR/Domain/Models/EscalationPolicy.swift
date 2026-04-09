@@ -15,8 +15,6 @@ enum NotificationChannel: Equatable, Codable {
     case systemNotification
     case sound(volume: Float)
     case screenFlash(color: String, durationSeconds: Double)
-    case email(to: String, subject: String)
-    case phoneCall(number: String)
 }
 
 extension EscalationPolicy {
