@@ -21,7 +21,7 @@ struct MenuBarView: View {
             Divider()
 
             if monitor.upcomingMeetings.isEmpty {
-                Text("No meetings in the next 15 minutes")
+                Text("No upcoming meetings")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(12)
