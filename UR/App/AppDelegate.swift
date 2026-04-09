@@ -37,12 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Task { @MainActor in
             try? await eventKitAdapter.requestAccess()
-            do {
-                let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
-                print("[UR] Notification authorization granted: \(granted)")
-            } catch {
-                print("[UR] Notification authorization error: \(error)")
-            }
+            try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
             monitor.start()
         }
     }
@@ -53,6 +48,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound])
+    }
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
