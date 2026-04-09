@@ -24,9 +24,7 @@ extension EscalationPolicy {
         steps: [
             EscalationStep(delayFromPrevious: 0, channels: [.systemNotification, .sound(volume: 0.7)]),
             EscalationStep(delayFromPrevious: 60, channels: [.systemNotification, .sound(volume: 1.0)]),
-            EscalationStep(delayFromPrevious: 120, channels: [.screenFlash(color: "#FF3B30", durationSeconds: 10)]),
-            EscalationStep(delayFromPrevious: 180, channels: [.email(to: "", subject: "MISSED: {title}")]),
-            EscalationStep(delayFromPrevious: 240, channels: [.phoneCall(number: "")])
+            EscalationStep(delayFromPrevious: 120, channels: [.screenFlash(color: "#FF3B30", durationSeconds: 10)])
         ],
         repeatLastStep: false,
         advanceNoticeInterval: 5 * 60

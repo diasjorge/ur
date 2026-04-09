@@ -43,10 +43,6 @@ struct SettingsView: View {
                     }
                 }
 
-                Divider()
-
-                ContactInfoView(policyStore: policyStore)
-
                 if !adapter.calendars.isEmpty {
                     Divider()
                     CalendarPickerView(policyStore: policyStore, calendars: adapter.calendars)
@@ -99,72 +95,6 @@ private struct StepRowView: View {
     private var formattedDelay: String {
         let seconds = Int(step.delayFromPrevious)
         return seconds >= 60 ? "\(seconds / 60)m" : "\(seconds)s"
-    }
-}
-
-private struct ContactInfoView: View {
-    var policyStore: PolicyStore
-
-    @State private var emailTo = ""
-    @State private var phoneNumber = ""
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Contact Info")
-                .font(.headline)
-
-            HStack {
-                Text("Email")
-                    .frame(width: 80, alignment: .trailing)
-                    .foregroundStyle(.secondary)
-                TextField("you@example.com", text: $emailTo)
-                    .textFieldStyle(.roundedBorder)
-                    .onChange(of: emailTo) { _, value in
-                        updateEmailStep(to: value)
-                    }
-            }
-
-            HStack {
-                Text("Phone")
-                    .frame(width: 80, alignment: .trailing)
-                    .foregroundStyle(.secondary)
-                TextField("+1 555 000 0000", text: $phoneNumber)
-                    .textFieldStyle(.roundedBorder)
-                    .onChange(of: phoneNumber) { _, value in
-                        updatePhoneStep(to: value)
-                    }
-            }
-        }
-        .onAppear { loadContactInfo() }
-    }
-
-    private func loadContactInfo() {
-        for step in policyStore.globalPolicy.steps {
-            for channel in step.channels {
-                if case let .email(to, _) = channel { emailTo = to }
-                if case let .phoneCall(number) = channel { phoneNumber = number }
-            }
-        }
-    }
-
-    private func updateEmailStep(to value: String) {
-        for stepIndex in policyStore.globalPolicy.steps.indices {
-            for channelIndex in policyStore.globalPolicy.steps[stepIndex].channels.indices {
-                if case let .email(_, subject) = policyStore.globalPolicy.steps[stepIndex].channels[channelIndex] {
-                    policyStore.globalPolicy.steps[stepIndex].channels[channelIndex] = .email(to: value, subject: subject)
-                }
-            }
-        }
-    }
-
-    private func updatePhoneStep(to value: String) {
-        for stepIndex in policyStore.globalPolicy.steps.indices {
-            for channelIndex in policyStore.globalPolicy.steps[stepIndex].channels.indices {
-                if case .phoneCall = policyStore.globalPolicy.steps[stepIndex].channels[channelIndex] {
-                    policyStore.globalPolicy.steps[stepIndex].channels[channelIndex] = .phoneCall(number: value)
-                }
-            }
-        }
     }
 }
 
