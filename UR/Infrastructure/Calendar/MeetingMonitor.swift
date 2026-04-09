@@ -1,3 +1,4 @@
+import EventKit
 import Foundation
 import Observation
 
@@ -9,6 +10,7 @@ final class MeetingMonitor {
     private let router: EscalationRouter
     private let policyStore: PolicyStore
     private var pollingTimer: Timer?
+    private var storeObserver: NSObjectProtocol?
     private var activeTokens: [String: AcknowledgmentToken] = [:]
     private var scheduledMeetingIds: Set<String> = []
     private var scheduledAlarmDates: Set<Date> = []
@@ -29,11 +31,22 @@ final class MeetingMonitor {
         pollingTimer = Timer.scheduledTimer(withTimeInterval: pollInterval, repeats: true) { [weak self] _ in
             self?.tick()
         }
+        storeObserver = NotificationCenter.default.addObserver(
+            forName: .EKEventStoreChanged,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.tick()
+        }
     }
 
     func stop() {
         pollingTimer?.invalidate()
         pollingTimer = nil
+        if let storeObserver {
+            NotificationCenter.default.removeObserver(storeObserver)
+        }
+        storeObserver = nil
     }
 
     private func tick() {
