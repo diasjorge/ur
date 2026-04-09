@@ -1,0 +1,17 @@
+--swiftversion 5.9
+--indent 4
+--indentcase false
+--trimwhitespace always
+--insertlines disabled
+--removelines disabled
+--emptybraces no-space
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--importgrouping alpha
+--commas never
+--semicolons never
+--stripunusedargs closure-only
+--self remove
+--exclude UR.xcodeproj,Reminder.xcodeproj

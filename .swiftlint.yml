@@ -1,0 +1,37 @@
+included:
+  - UR
+  - URTests
+
+excluded:
+  - UR.xcodeproj
+  - UR.xcodeproj
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - first_where
+  - joined_default_parameter
+  - last_where
+  - modifier_order
+  - sorted_imports
+  - toggle_bool
+
+disabled_rules:
+  - trailing_whitespace
+
+identifier_name:
+  min_length: 1
+  allowed_symbols: ["_"]
+
+line_length:
+  warning: 160
+  error: 200
+  ignores_comments: true
+
+type_body_length:
+  warning: 200
+  error: 300
+
+file_length:
+  warning: 300
+  error: 500
