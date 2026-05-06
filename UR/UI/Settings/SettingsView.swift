@@ -43,6 +43,20 @@ struct SettingsView: View {
                     }
                 }
 
+                Divider()
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle("Hard Mode", isOn: Binding(
+                        get: { policyStore.hardModeEnabled },
+                        set: { policyStore.hardModeEnabled = $0 }
+                    ))
+                    .font(.headline)
+
+                    Text("When enabled, you must type the meeting name to dismiss an alarm. Snooze is disabled.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 if !adapter.calendars.isEmpty {
                     Divider()
                     CalendarPickerView(policyStore: policyStore, calendars: adapter.calendars)

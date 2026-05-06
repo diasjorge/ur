@@ -1,12 +1,12 @@
 import UserNotifications
 
 final class SystemNotificationChannel {
-    func fire(meeting: Meeting) {
+    func fire(meeting: Meeting, hardMode: Bool) {
         let content = UNMutableNotificationContent()
         content.title = "Meeting Starting"
         content.body = meeting.title
         content.sound = .default
-        content.categoryIdentifier = "MEETING_REMINDER"
+        content.categoryIdentifier = hardMode ? "MEETING_REMINDER_HARD" : "MEETING_REMINDER"
         content.userInfo = ["meetingId": meeting.id]
 
         let request = UNNotificationRequest(

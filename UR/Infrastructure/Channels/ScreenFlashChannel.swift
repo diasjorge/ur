@@ -8,6 +8,7 @@ final class ScreenFlashChannel {
         colorHex: String,
         duration: Double,
         meeting: Meeting,
+        hardMode: Bool,
         onAcknowledge: @escaping () -> Void,
         onSnooze: @escaping () -> Void
     ) {
@@ -29,6 +30,7 @@ final class ScreenFlashChannel {
             let view = AcknowledgmentView(
                 meeting: meeting,
                 colorHex: colorHex,
+                hardMode: hardMode,
                 onAcknowledge: {
                     self.dismiss()
                     onAcknowledge()
@@ -43,10 +45,12 @@ final class ScreenFlashChannel {
             overlayWindows.append(window)
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
-            guard let self, !self.overlayWindows.isEmpty else { return }
-            dismiss()
-            onAcknowledge()
+        if !hardMode {
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
+                guard let self, !overlayWindows.isEmpty else { return }
+                dismiss()
+                onAcknowledge()
+            }
         }
     }
 

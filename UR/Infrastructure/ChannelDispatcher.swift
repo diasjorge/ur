@@ -4,6 +4,7 @@ import Observation
 @Observable
 final class ChannelDispatcher: RouterDelegate {
     weak var monitor: MeetingMonitor?
+    var policyStore: PolicyStore?
     private(set) var alarmingMeetingId: String?
 
     private let notificationChannel = SystemNotificationChannel()
@@ -31,7 +32,7 @@ final class ChannelDispatcher: RouterDelegate {
             for channel in channels {
                 switch channel {
                 case .systemNotification:
-                    self.notificationChannel.fire(meeting: meeting)
+                    self.notificationChannel.fire(meeting: meeting, hardMode: self.policyStore?.hardModeEnabled ?? false)
                 case let .sound(volume):
                     self.alarmingMeetingId = meeting.id
                     self.soundChannel.fire(volume: volume)
@@ -40,6 +41,7 @@ final class ChannelDispatcher: RouterDelegate {
                         colorHex: color,
                         duration: duration,
                         meeting: meeting,
+                        hardMode: self.policyStore?.hardModeEnabled ?? false,
                         onAcknowledge: {
                             self.alarmingMeetingId = nil
                             self.soundChannel.stop()

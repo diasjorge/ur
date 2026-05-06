@@ -13,7 +13,6 @@ final class MeetingMonitor {
     private var storeObserver: NSObjectProtocol?
     private var activeTokens: [String: AcknowledgmentToken] = [:]
     private var scheduledMeetingIds: Set<String> = []
-    private var scheduledAlarmDates: Set<Date> = []
     private var startedAt: Date?
 
     let pollInterval: TimeInterval = 60
@@ -57,9 +56,6 @@ final class MeetingMonitor {
         for meeting in meetings {
             guard !scheduledMeetingIds.contains(meeting.id) else { continue }
             scheduledMeetingIds.insert(meeting.id)
-
-            guard !scheduledAlarmDates.contains(meeting.startDate) else { continue }
-            scheduledAlarmDates.insert(meeting.startDate)
 
             let policy = policyStore.policy(for: meeting)
             let triggerDate = meeting.startDate.addingTimeInterval(-policy.advanceNoticeInterval)

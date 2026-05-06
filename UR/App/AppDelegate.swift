@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         router.delegate = dispatcher
         dispatcher.monitor = monitor
+        dispatcher.policyStore = policyStore
 
         statusController = StatusItemController(
             monitor: monitor,
@@ -33,7 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let acknowledgeAction = UNNotificationAction(identifier: "ACKNOWLEDGE", title: "I'm Joining", options: [])
         let snoozeAction = UNNotificationAction(identifier: "SNOOZE", title: "Snooze 5 min", options: [])
         let category = UNNotificationCategory(identifier: "MEETING_REMINDER", actions: [acknowledgeAction, snoozeAction], intentIdentifiers: [], options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        let hardModeCategory = UNNotificationCategory(identifier: "MEETING_REMINDER_HARD", actions: [], intentIdentifiers: [], options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([category, hardModeCategory])
 
         Task { @MainActor in
             try? await eventKitAdapter.requestAccess()

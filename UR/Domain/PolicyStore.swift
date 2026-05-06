@@ -11,6 +11,10 @@ final class PolicyStore {
         didSet { save() }
     }
 
+    var hardModeEnabled: Bool = false {
+        didSet { save() }
+    }
+
     private var overrides: [String: EscalationPolicy] = [:] {
         didSet { save() }
     }
@@ -38,10 +42,11 @@ final class PolicyStore {
         globalPolicy = stored.globalPolicy
         excludedCalendarIDs = stored.excludedCalendarIDs
         overrides = stored.overrides
+        hardModeEnabled = stored.hardModeEnabled ?? false
     }
 
     private func save() {
-        let stored = Stored(globalPolicy: globalPolicy, excludedCalendarIDs: excludedCalendarIDs, overrides: overrides)
+        let stored = Stored(globalPolicy: globalPolicy, excludedCalendarIDs: excludedCalendarIDs, overrides: overrides, hardModeEnabled: hardModeEnabled)
         if let data = try? JSONEncoder().encode(stored) {
             UserDefaults.standard.set(data, forKey: "ur.policyStore")
         }
@@ -52,4 +57,5 @@ private struct Stored: Codable {
     var globalPolicy: EscalationPolicy
     var excludedCalendarIDs: Set<String>
     var overrides: [String: EscalationPolicy]
+    var hardModeEnabled: Bool?
 }

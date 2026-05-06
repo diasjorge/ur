@@ -33,6 +33,7 @@ struct MenuBarView: View {
                     MeetingRowView(
                         meeting: meeting,
                         isAlarming: dispatcher.alarmingMeetingId == meeting.id,
+                        hardMode: policyStore.hardModeEnabled,
                         onDismiss: { onDismiss(meeting) },
                         onSnooze: { onSnooze(meeting) }
                     )
@@ -72,8 +73,17 @@ struct MenuBarView: View {
 private struct MeetingRowView: View {
     let meeting: Meeting
     let isAlarming: Bool
+    let hardMode: Bool
     let onDismiss: () -> Void
     let onSnooze: () -> Void
+
+    @State private var typedText = ""
+    @State private var challenge = ChallengeWord.random()
+
+    private var isMatch: Bool {
+        typedText.trimmingCharacters(in: .whitespaces)
+            .caseInsensitiveCompare(challenge) == .orderedSame
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -95,9 +105,21 @@ private struct MeetingRowView: View {
             }
             .padding(.horizontal, 12)
             .padding(.top, 8)
-            .padding(.bottom, isAlarming ? 8 : 8)
+            .padding(.bottom, 8)
 
-            if isAlarming {
+            if isAlarming, hardMode {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Type \"\(challenge)\" to dismiss")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    TextField("", text: $typedText)
+                        .textFieldStyle(.roundedBorder)
+                        .controlSize(.small)
+                        .onSubmit { if isMatch { onDismiss() } }
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
+            } else if isAlarming {
                 HStack(spacing: 8) {
                     Button("Snooze 5 min") { onSnooze() }
                         .buttonStyle(.bordered)

@@ -3,8 +3,18 @@ import SwiftUI
 struct AcknowledgmentView: View {
     let meeting: Meeting
     let colorHex: String
+    let hardMode: Bool
     let onAcknowledge: () -> Void
     let onSnooze: () -> Void
+
+    @State private var typedText = ""
+    @State private var challenge = ChallengeWord.random()
+    @FocusState private var isFocused: Bool
+
+    private var isMatch: Bool {
+        typedText.trimmingCharacters(in: .whitespaces)
+            .caseInsensitiveCompare(challenge) == .orderedSame
+    }
 
     var body: some View {
         ZStack {
@@ -29,17 +39,38 @@ struct AcknowledgmentView: View {
                         .foregroundColor(.white.opacity(0.8))
                 }
 
-                HStack(spacing: 16) {
-                    Button("Snooze 5 min") {
-                        onSnooze()
-                    }
-                    .buttonStyle(FlashButtonStyle(primary: false))
+                if hardMode {
+                    VStack(spacing: 16) {
+                        Text("Type \"\(challenge)\" to dismiss")
+                            .font(.title3)
+                            .foregroundColor(.white.opacity(0.8))
 
-                    Button("I'm joining") {
-                        onAcknowledge()
+                        TextField("", text: $typedText)
+                            .textFieldStyle(.plain)
+                            .font(.title2)
+                            .multilineTextAlignment(.center)
+                            .padding(16)
+                            .background(Color.white.opacity(0.15))
+                            .foregroundColor(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .frame(maxWidth: 500)
+                            .focused($isFocused)
+                            .onSubmit { if isMatch { onAcknowledge() } }
+                            .onAppear { isFocused = true }
                     }
-                    .keyboardShortcut(.return, modifiers: [])
-                    .buttonStyle(FlashButtonStyle(primary: true))
+                } else {
+                    HStack(spacing: 16) {
+                        Button("Snooze 5 min") {
+                            onSnooze()
+                        }
+                        .buttonStyle(FlashButtonStyle(primary: false))
+
+                        Button("I'm joining") {
+                            onAcknowledge()
+                        }
+                        .keyboardShortcut(.return, modifiers: [])
+                        .buttonStyle(FlashButtonStyle(primary: true))
+                    }
                 }
             }
             .padding(48)
